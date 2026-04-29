@@ -1,22 +1,22 @@
-import { fileURLToPath } from 'url'
-import path from 'path'
+export function parseMyKad(buffer) {
+    const text = buffer.toString("utf8");
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+    const get = (regex) => {
+        const m = text.match(regex);
+        return m ? m[1].trim() : "";
+    };
 
-export const runFile = `${__dirname}/tools/run.bat`
-export const outputFile = `${__dirname}/tools/output.txt`
-export const outputUserFile = `${__dirname}/tools/user.json`
-export const patterns = [
-    { key: 'Name', pattern: /Name:\s*([^\r\n]*)/ },
-    { key: 'IC', pattern: /IC:\s+(.*)/ },
-    { key: 'Sex', pattern: /Sex:\s+(.*)/ },
-    { key: 'Old IC', pattern: /Old IC:\s*(.?)\s/ },
-    { key: 'DOB', pattern: /DOB:\s+(.*)/ },
-    { key: 'State of birth', pattern: /State of birth:\s+(.*)/ },
-    { key: 'Validity Date', pattern: /Validity Date:\s+(.*)/ },
-    { key: 'Nationality', pattern: /Nationality:\s+(.*)/ },
-    { key: 'Ethnic/Race', pattern: /Ethnic\/Race:\s+(.*)/ },
-    { key: 'Religion', pattern: /Religion:\s+(.*)/ },
-    { key: 'Address', pattern: /Address:\s+([\s\S]*?)(?=Reading JPN file 5)/m },
-]
+    return {
+        ReadStatus: "OK",
+        CardType: "MyKad",
+        IdNo: get(/IC:\s*([0-9\-]+)/i),
+        Name: get(/Name:\s*([A-Z\s]+)/i),
+        Gender: get(/Sex:\s*(M|F)/i) === "M" ? "L" : "P",
+        DateOfBirth: get(/DOB:\s*([0-9\-]+)/i),
+        PlaceOfBirth: get(/State.*birth:\s*([A-Z\s]+)/i),
+        Citizenship: get(/Nationality:\s*([A-Z\s]+)/i),
+        Ethnicity: get(/Ethnic\/Race:\s*([A-Z\s]+)/i),
+        Religion: get(/Religion:\s*([A-Z\s]+)/i),
+        Address1: get(/Address:\s*([\s\S]+)/i)
+    };
+}
