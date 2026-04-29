@@ -1,0 +1,17 @@
+{
+  "name": "mykad-server",
+  "version": "1.0.0",
+  "description": "MyKad local server",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "pcsclite": "^1.0.1"
+  }
+}
